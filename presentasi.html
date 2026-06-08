@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Presentasi - Retro Neon Brick Breaker</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <!-- Reveal.js Core CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reset.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/theme/black.min.css" id="theme">
+    
+    <!-- Highlight.js CSS for code blocks -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/plugin/highlight/monokai.min.css">
+
+    <style>
+        /* Neon Theme Variables */
+        :root {
+            --neon-pink: #ff007f;
+            --neon-blue: #00f0ff;
+            --neon-green: #39ff14;
+            --neon-purple: #9d00ff;
+            --neon-yellow: #ffea00;
+            --neon-orange: #ff5f00;
+            --bg-dark: #0a0616;
+            --glass-bg: rgba(25, 15, 50, 0.4);
+            --glass-border: rgba(0, 240, 255, 0.2);
+            --glow: 0 0 15px rgba(0, 240, 255, 0.4);
+        }
+
+        /* Custom Presentation Background */
+        .reveal {
+            background: radial-gradient(circle at center, #1b103c 0%, var(--bg-dark) 100%);
+            font-family: 'Outfit', sans-serif;
+            color: #ffffff;
+        }
+
+        /* Grid Background effect */
+        .reveal::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(18, 10, 46, 0.6) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(18, 10, 46, 0.6) 1px, transparent 1px);
+            background-size: 50px 50px;
+            background-position: center;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .reveal .slides {
+            z-index: 1;
+        }
+
+        /* Typography Override */
+        .reveal h1, .reveal h2, .reveal h3, .reveal h4, .reveal h5, .reveal h6 {
+            font-family: 'Outfit', sans-serif;
+            text-transform: uppercase;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .reveal p, .reveal li {
+            font-size: 30px;
+            line-height: 1.6;
+            color: #d1cbe5;
+        }
+
+        /* Neon Text Utilities */
+        .neon-blue {
+            background: linear-gradient(to right, #fff, var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+        }
+
+        .neon-pink {
+            background: linear-gradient(to right, #ff3b30, var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
+        }
+
+        .neon-green {
+            background: linear-gradient(to right, #34c759, var(--neon-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(57, 255, 20, 0.4);
+        }
+
+        .neon-purple {
+            background: linear-gradient(to right, #e0b0ff, var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(157, 0, 255, 0.5);
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(0, 240, 255, 0.1);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            margin: 20px auto;
+            max-width: 800px;
+        }
+
+        /* List Styling */
+        .reveal ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .reveal ul li {
+            position: relative;
+            padding-left: 40px;
+            margin-bottom: 15px;
+        }
+
+        .reveal ul li::before {
+            content: '⚡';
+            position: absolute;
+            left: 0;
+            top: 2px;
+            color: var(--neon-yellow);
+            text-shadow: 0 0 10px rgba(255, 234, 0, 0.8);
+            font-size: 24px;
+        }
+
+        /* Buttons */
+        .btn-neon {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--neon-purple), #7b00cc);
+            color: white !important;
+            font-weight: 800;
+            font-size: 24px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 15px 40px;
+            border-radius: 40px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(157, 0, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            margin-top: 30px;
+        }
+
+        .btn-neon:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(157, 0, 255, 0.8), 0 0 10px rgba(0, 240, 255, 0.5);
+            background: linear-gradient(135deg, #7b00cc, var(--neon-purple));
+        }
+
+        /* Highlighting Code/Tech */
+        .tech-badge {
+            display: inline-block;
+            font-family: 'Share Tech Mono', monospace;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 8px 15px;
+            border-radius: 8px;
+            margin: 5px;
+            font-size: 22px;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .float-anim {
+            animation: float 4s ease-in-out infinite;
+        }
+        
+        /* Grid Layouts inside slides */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            text-align: left;
+        }
+
+        .grid-item {
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 4px solid var(--neon-pink);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="reveal">
+        <div class="slides">
+            
+            <!-- Slide 1: Judul -->
+            <section>
+                <div class="float-anim">
+                    <h1 class="neon-blue" style="font-size: 3em; margin-bottom: 0;">BRICK BREAKER</h1>
+                    <h2 class="neon-pink" style="font-size: 1.5em; letter-spacing: 5px;">RETRO NEON EDITION</h2>
+                </div>
+                <div class="glass-card" style="margin-top: 40px;">
+                    <p style="margin: 0; font-size: 26px;">Presentasi Proyek Game Pemrograman Bergerak</p>
+                    <p style="margin: 10px 0 0 0; font-size: 20px; color: #8b83a3;">Gunakan tombol panah (⬅️ ➡️) pada keyboard untuk navigasi slide</p>
+                </div>
+            </section>
+
+            <!-- Slide 2: Anggota Kelompok -->
+            <section>
+                <h2 class="neon-yellow">Tim Pengembang</h2>
+                <div class="glass-card" style="padding: 30px; display: flex; justify-content: center;">
+                    <ul style="font-size: 28px; line-height: 2; text-align: left; margin: 0;">
+                        <li><strong>Zoola Labib Burrahman</strong></li>
+                        <li><strong>Alindia Evril</strong></li>
+                        <li><strong>Muhammad Faizy Aqso</strong></li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Slide 3: Latar Belakang -->
+            <section>
+                <h2 class="neon-purple">Tentang Game</h2>
+                <div class="glass-card text-left">
+                    <p><strong>Retro Neon Brick Breaker</strong> adalah game arcade klasik yang di-remaster dengan sentuhan visual modern.</p>
+                    <p>Mengusung gaya <em>Cyberpunk / Synthwave</em>, game ini tidak hanya menawarkan gameplay menghancurkan bata yang adiktif, tetapi juga memanjakan mata dan telinga pemain melalui efek neon yang memukau dan audio synthesizer retro.</p>
+                </div>
+            </section>
+
+            <!-- Slide 3: Fitur Utama -->
+            <section>
+                <h2 class="neon-green">Fitur Utama</h2>
+                <div class="grid-2">
+                    <div class="grid-item" style="border-color: var(--neon-blue);">
+                        <h4 style="color: var(--neon-blue); font-size: 24px;">Estetika Neon & Glassmorphism</h4>
+                        <p style="font-size: 22px;">Visual antarmuka bergaya kaca transparan dengan efek cahaya pendar (glow) pada setiap elemen.</p>
+                    </div>
+                    <div class="grid-item" style="border-color: var(--neon-pink);">
+                        <h4 style="color: var(--neon-pink); font-size: 24px;">Dynamic Web Audio API</h4>
+                        <p style="font-size: 22px;">Efek suara dan musik dihasilkan secara langsung (real-time) menggunakan osilator, bukan sekadar file MP3.</p>
+                    </div>
+                    <div class="grid-item" style="border-color: var(--neon-yellow);">
+                        <h4 style="color: var(--neon-yellow); font-size: 24px;">Sistem Power-Ups</h4>
+                        <p style="font-size: 22px;">Item khusus yang jatuh seperti <em>Paddle Expand</em>, <em>Slow Ball</em>, <em>Shield</em>, dan <em>Extra Life</em>.</p>
+                    </div>
+                    <div class="grid-item" style="border-color: var(--neon-green);">
+                        <h4 style="color: var(--neon-green); font-size: 24px;">Desain Responsif</h4>
+                        <p style="font-size: 22px;">Mendukung input Keyboard (Desktop) dan Touch-Drag (Mobile / Tablet).</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide Galeri & Kode 1 -->
+            <section>
+                <h2 class="neon-purple" style="font-size: 1.5em;">1. Layar Menu & Overlays</h2>
+                <div style="display: flex; gap: 20px; align-items: stretch; font-size: 16px; text-align: left;">
+                    <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                        <img src="Screenshot (81).png" alt="Menu Game" style="width: 100%; border-radius: 12px; border: 2px solid var(--neon-purple); box-shadow: 0 0 15px rgba(157, 0, 255, 0.4);">
+                    </div>
+                    <div style="flex: 1;">
+                        <p style="font-size: 18px; color: #d1cbe5;">Implementasi overlay transparan untuk menu Start, Pause, dan Game Over menggunakan filter CSS.</p>
+                        <pre style="margin: 0; width: 100%; border-radius: 8px;"><code data-trim data-noescape class="css">
+/* Efek Glassmorphism pada Overlay */
+.screen-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(7, 4, 18, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 10;
+}
+                        </code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide Galeri & Kode 2 -->
+            <section>
+                <h2 class="neon-blue" style="font-size: 1.5em;">2. Sistem Partikel & Rendering</h2>
+                <div style="display: flex; gap: 20px; align-items: stretch; font-size: 16px; text-align: left;">
+                    <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                        <img src="Screenshot (82).png" alt="Gameplay" style="width: 100%; border-radius: 12px; border: 2px solid var(--neon-blue); box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);">
+                    </div>
+                    <div style="flex: 1;">
+                        <p style="font-size: 18px; color: #d1cbe5;">Pembuatan efek partikel saat bata hancur yang di-render 60fps menggunakan HTML5 Canvas API.</p>
+                        <pre style="margin: 0; width: 100%; border-radius: 8px;"><code data-trim data-noescape class="javascript">
+// Fungsi menggambar partikel neon
+particles.forEach(p => {
+    context.save();
+    context.globalAlpha = p.alpha;
+    context.fillStyle = p.color;
+    context.shadowBlur = 6;
+    context.shadowColor = p.color;
+    context.fillRect(p.x, p.y, p.size, p.size);
+    context.restore();
+});
+                        </code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide Galeri & Kode 3 -->
+            <section>
+                <h2 class="neon-green" style="font-size: 1.5em;">3. Sistem Power-Ups</h2>
+                <div style="display: flex; gap: 20px; align-items: stretch; font-size: 16px; text-align: left;">
+                    <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                        <img src="Screenshot (83).png" alt="Power-ups" style="width: 100%; border-radius: 12px; border: 2px solid var(--neon-green); box-shadow: 0 0 15px rgba(57, 255, 20, 0.4);">
+                    </div>
+                    <div style="flex: 1;">
+                        <p style="font-size: 18px; color: #d1cbe5;">Logika tumbukan (AABB Collision) untuk mendapatkan item power-up jatuh dan menerapkan efek instan.</p>
+                        <pre style="margin: 0; width: 100%; border-radius: 8px;"><code data-trim data-noescape class="javascript">
+// Deteksi paddle menangkap Power-up
+if (collides(pu, paddle)) {
+    playSound('powerup');
+    triggerShake(2, 6); // Layar bergetar
+    
+    // Aktifkan Efek
+    if (pu.type === 'expand') {
+        activeEffects.expand = 10; // Paddle melebar
+    } else if (pu.type === 'shield') {
+        activeEffects.shield = true; // Muncul Perisai
+    }
+}
+                        </code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide Galeri & Kode 4 -->
+            <section>
+                <h2 class="neon-pink" style="font-size: 1.5em;">4. Web Audio Synthesizer</h2>
+                <div style="display: flex; gap: 20px; align-items: stretch; font-size: 16px; text-align: left;">
+                    <div style="flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                        <img src="Screenshot (84).png" alt="Audio" style="width: 100%; border-radius: 12px; border: 2px solid var(--neon-pink); box-shadow: 0 0 15px rgba(255, 0, 127, 0.4);">
+                    </div>
+                    <div style="flex: 1;">
+                        <p style="font-size: 18px; color: #d1cbe5;">Pembangkitan suara retro secara dinamis menggunakan gelombang tanpa file MP3.</p>
+                        <pre style="margin: 0; width: 100%; border-radius: 8px;"><code data-trim data-noescape class="javascript">
+// Membuat suara pantulan (Bounce) paddle
+const osc = audioCtx.createOscillator();
+const gainNode = audioCtx.createGain();
+
+osc.type = 'triangle';
+osc.frequency.setValueAtTime(150, now);
+osc.frequency.exponentialRampToValueAtTime(320, now + 0.1);
+
+gainNode.gain.setValueAtTime(0.25, now);
+gainNode.gain.linearRampToValueAtTime(0.01, now + 0.1);
+osc.start(now);
+                        </code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 4: Anatomi UI -->
+            <section>
+                <h2 class="neon-yellow">Anatomi UI</h2>
+                <div class="glass-card" style="padding: 20px;">
+                    <div style="display: flex; gap: 20px; align-items: center; justify-content: center;">
+                        <div style="flex: 1; text-align: left;">
+                            <ul style="font-size: 24px; line-height: 1.8;">
+                                <li><strong>Game Wrapper:</strong> Wadah luar dengan efek blur glassmorphism.</li>
+                                <li><strong>Header Stats:</strong> Menampilkan Skor, Level, High Score, dan kontrol audio/jeda.</li>
+                                <li><strong>Canvas Area:</strong> Area rendering utama grafik dengan efek glow frame ungu.</li>
+                                <li><strong>Screen Overlays:</strong> Menu Start, Pause, GameOver dengan latar backdrop blur transparan.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 5: Serpihan Kode (Tombol & Logika) -->
+            <section>
+                <h2 class="neon-purple">Interaksi Tombol</h2>
+                <p style="font-size: 22px; margin-bottom: 10px;">Menghubungkan elemen antarmuka (UI) dengan logika JavaScript</p>
+                
+                <div style="display: flex; flex-direction: column; gap: 10px; font-size: 16px; text-align: left;">
+                    <div class="glass-card" style="padding: 15px; margin: 0;">
+                        <h4 style="color: var(--neon-pink); font-size: 18px; margin-bottom: 5px; margin-top: 0;">1. HTML (Elemen Tombol)</h4>
+                        <pre style="margin: 0; width: 100%; border-radius: 8px; box-shadow: 0 0 10px rgba(0,240,255,0.2); font-size: 14px;"><code data-trim data-noescape class="html">
+&lt;!-- Tombol dengan gaya neon gradient --&gt;
+&lt;button class="btn-neon" id="btn-start"&gt;MULAI GAME&lt;/button&gt;
+&lt;button class="btn-icon" id="btn-pause" title="Pause Game"&gt;⏸️&lt;/button&gt;
+                        </code></pre>
+                    </div>
+
+                    <div class="glass-card" style="padding: 15px; margin: 0;">
+                        <h4 style="color: var(--neon-blue); font-size: 18px; margin-bottom: 5px; margin-top: 0;">2. JavaScript (Event Listener & Logika)</h4>
+                        <pre style="margin: 0; width: 100%; border-radius: 8px; box-shadow: 0 0 10px rgba(157,0,255,0.2); font-size: 14px;"><code data-trim data-noescape class="javascript">
+// Menangkap aksi klik pengguna pada tombol
+document.getElementById('btn-start').addEventListener('click', startGame);
+document.getElementById('btn-pause').addEventListener('click', togglePause);
+
+// Fungsi untuk menjeda / melanjutkan game
+function togglePause() {
+    if (gameState === 'PLAYING') {
+        gameState = 'PAUSED';
+        document.getElementById('screen-pause').classList.remove('hidden'); // Tampilkan UI Pause
+    } else if (gameState === 'PAUSED') {
+        gameState = 'PLAYING';
+        document.getElementById('screen-pause').classList.add('hidden');    // Sembunyikan UI Pause
+        audioCtx.resume(); // Lanjutkan audio engine
+    }
+}
+                        </code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 6: Gameplay Mechanics -->
+            <section>
+                <h2 class="neon-blue">Cara Bermain</h2>
+                <div class="glass-card">
+                    <ul style="display: inline-block; text-align: left;">
+                        <li><strong>Hancurkan Bata:</strong> Pantulkan bola untuk menghancurkan seluruh bata bercahaya di layar.</li>
+                        <li><strong>Kontrol Desktop:</strong> Gunakan panah <kbd>Kiri</kbd> / <kbd>Kanan</kbd> atau <kbd>A</kbd> / <kbd>D</kbd>. Tekan <kbd>Spasi</kbd> untuk mulai.</li>
+                        <li><strong>Kontrol Mobile:</strong> Sentuh dan geser jari Anda di layar untuk menggerakkan paddle secara langsung.</li>
+                        <li><strong>Jeda Permainan:</strong> Tekan <kbd>P</kbd> atau <kbd>Esc</kbd> untuk menghentikan sementara (Pause).</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Slide Evolusi Kode -->
+            <section>
+                <h2 class="neon-orange">Evolusi dari Kode Dasar</h2>
+                <div class="glass-card" style="padding: 20px; text-align: left;">
+                    <p style="font-size: 22px; margin-bottom: 20px; color: #fff;">Berangkat dari kodingan <em>Basic Breakout</em> awal, berikut adalah perombakan utamanya:</p>
+                    <ul style="font-size: 20px; line-height: 1.6;">
+                        <li><strong>Visual & Tema (CSS & Canvas):</strong> Latar hitam polos dirombak total menjadi tema <em>Retro Neon</em> dengan efek cahaya (glow), animasi partikel, dan antarmuka <em>Glassmorphism</em>.</li>
+                        <li><strong>Audio & Feedback:</strong> Permainan yang awalnya sunyi kini dilengkapi <em>Web Audio Synthesizer</em> real-time dan efek getaran layar (<em>Screen Shake</em>) saat bola bertumbukan.</li>
+                        <li><strong>Mekanik & State:</strong> Penambahan layar UI (Start, Pause, GameOver, Victory), sistem Nyawa, penghitung skor, dan memori <em>High Score</em>.</li>
+                        <li><strong>Sistem Power-Up:</strong> Kode awal hanya memiliki pantulan biasa. Versi baru memiliki item power-up (<em>Expand paddle, Slow Ball, Shield</em>) lengkap dengan durasinya.</li>
+                        <li><strong>Kontrol Mobile:</strong> Event listener yang sebelumnya murni keyboard kini dilengkapi <em>Touch API</em> agar paddle merespons sentuhan jari di layar.</li>
+                    </ul>
+                </div>
+            </section>
+
+            <!-- Slide 5: Teknologi -->
+            <section>
+                <h2 class="neon-pink">Teknologi yang Digunakan</h2>
+                <div style="margin-top: 40px;">
+                    <span class="tech-badge">HTML5 Canvas</span>
+                    <span class="tech-badge">Vanilla JavaScript (ES6)</span>
+                    <span class="tech-badge">CSS3 Variables & Animations</span>
+                    <span class="tech-badge">Web Audio API</span>
+                    <span class="tech-badge">Responsive Design</span>
+                </div>
+                <div class="glass-card" style="margin-top: 30px;">
+                    <p style="font-size: 24px; text-align: center;">Dibangun secara murni (Native) tanpa menggunakan game engine pihak ketiga seperti Unity atau framework tambahan.</p>
+                </div>
+            </section>
+
+            <!-- Slide 6: Demo -->
+            <section>
+                <h2 class="neon-purple">Saatnya Beraksi!</h2>
+                <p>Rasakan langsung sensasi Retro Neon Brick Breaker.</p>
+                <div class="float-anim">
+                    <a href="game.html" class="btn-neon" target="_blank">MAIN SEKARANG 🎮</a>
+                </div>
+            </section>
+
+            <!-- Slide 7: Penutup -->
+            <section>
+                <h1 class="neon-blue" style="font-size: 4em;">TERIMA KASIH</h1>
+                <p class="neon-pink" style="margin-top: 20px;">Ada Pertanyaan?</p>
+            </section>
+
+        </div>
+    </div>
+
+    <!-- Reveal.js Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/reveal.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/reveal.js/4.3.1/plugin/highlight/highlight.min.js"></script>
+    <script>
+        // Initialize Reveal.js presentation
+        Reveal.initialize({
+            hash: true,               // Enable URL hash navigation
+            transition: 'slide',      // Animation transition (none/fade/slide/convex/concave/zoom)
+            transitionSpeed: 'fast',  // Transition speed (default/fast/slow)
+            center: true,             // Center slides vertically
+            controls: true,           // Show arrows
+            progress: true,           // Show progress bar
+            
+            // Background settings
+            backgroundTransition: 'fade',
+
+            // Plugins
+            plugins: [ RevealHighlight ]
+        });
+    </script>
+</body>
+</html>

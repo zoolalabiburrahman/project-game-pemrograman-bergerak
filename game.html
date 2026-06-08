@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Retro Neon Brick Breaker</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon-pink: #ff007f;
+            --neon-blue: #00f0ff;
+            --neon-green: #39ff14;
+            --neon-purple: #9d00ff;
+            --neon-yellow: #ffea00;
+            --neon-orange: #ff5f00;
+            --bg-dark: #0a0616;
+            --glass-bg: rgba(25, 15, 50, 0.4);
+            --glass-border: rgba(0, 240, 255, 0.2);
+            --glow: 0 0 15px rgba(0, 240, 255, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none; /* Disable default touch actions to prevent scrolling while playing */
+        }
+
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            background: radial-gradient(circle at center, #1b103c 0%, var(--bg-dark) 100%);
+            color: #ffffff;
+            font-family: 'Outfit', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* Latar belakang bintang/grid bercahaya */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(18, 10, 46, 0.4) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(18, 10, 46, 0.4) 1px, transparent 1px);
+            background-size: 40px 40px;
+            background-position: center;
+            z-index: -1;
+        }
+
+        .game-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 440px;
+            padding: 10px;
+        }
+
+        /* Kartu Luar Glassmorphism */
+        .game-card {
+            width: 100%;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), var(--glow);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* UI Header (Skor, Level, Suara) */
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        .stats-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #8b83a3;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 20px;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            font-weight: bold;
+        }
+
+        .highlight-value {
+            color: var(--neon-blue);
+            text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-icon {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 16px;
+        }
+
+        .btn-icon:hover {
+            background: rgba(0, 240, 255, 0.2);
+            border-color: var(--neon-blue);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.3);
+            transform: scale(1.05);
+        }
+
+        /* Pembungkus & Kontainer Canvas */
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            background: #000000;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid var(--neon-purple);
+            box-shadow: inset 0 0 20px rgba(157, 0, 255, 0.3), 0 0 15px rgba(157, 0, 255, 0.2);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 400 / 500;
+        }
+
+        /* Hamparan Layar (Mulai, Jeda, Game Over, Menang) */
+        .screen-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(7, 4, 18, 0.85);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 10;
+            transition: opacity 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .screen-overlay.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .neon-title {
+            font-size: 28px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 8px;
+            background: linear-gradient(to right, #fff, var(--neon-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+            animation: pulse-glow 2s infinite;
+        }
+
+        .neon-title.defeat {
+            background: linear-gradient(to right, #ff3b30, var(--neon-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(255, 0, 127, 0.4);
+        }
+
+        .neon-title.victory {
+            background: linear-gradient(to right, #34c759, var(--neon-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 15px rgba(57, 255, 20, 0.4);
+        }
+
+        .overlay-desc {
+            font-size: 13px;
+            color: #b1a8d1;
+            margin-bottom: 24px;
+            max-width: 280px;
+            line-height: 1.5;
+        }
+
+        .btn-neon {
+            background: linear-gradient(135deg, var(--neon-purple), #7b00cc);
+            border: none;
+            color: white;
+            font-weight: 800;
+            font-size: 14px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 12px 28px;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 0 15px rgba(157, 0, 255, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-neon:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px rgba(157, 0, 255, 0.8), 0 0 10px rgba(0, 240, 255, 0.5);
+            background: linear-gradient(135deg, #7b00cc, var(--neon-purple));
+        }
+
+        .btn-neon:active {
+            transform: scale(0.98);
+        }
+
+        /* Panel Indikator Power-ups */
+        .powerups-indicator {
+            display: flex;
+            gap: 12px;
+            margin-top: 10px;
+            font-size: 11px;
+            color: #8b83a3;
+            min-height: 18px;
+        }
+
+        .powerup-badge {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 4px;
+            padding: 1px 6px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-family: 'Share Tech Mono', monospace;
+            animation: pulse-glow 1s infinite alternate;
+        }
+
+        /* Instruksi Kontrol */
+        .controls-info {
+            width: 100%;
+            margin-top: 14px;
+            text-align: center;
+            font-size: 11px;
+            color: #6a6285;
+            line-height: 1.6;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            padding-top: 10px;
+        }
+
+        .controls-info strong {
+            color: var(--neon-blue);
+        }
+
+        /* Efek kilatan transisi level */
+        .flash-effect {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: white;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            z-index: 5;
+            border-radius: 10px;
+        }
+
+        /* Animasi */
+        @keyframes pulse-glow {
+            0% { opacity: 0.9; }
+            100% { opacity: 1; text-shadow: 0 0 18px rgba(0, 240, 255, 0.7); }
+        }
+
+        /* Penyesuaian skala responsif */
+        @media (max-width: 480px) {
+            .game-card {
+                padding: 12px;
+                border-radius: 16px;
+            }
+            .neon-title {
+                font-size: 22px;
+            }
+            .stat-value {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-wrapper">
+        <div class="game-card">
+            
+            <!-- Statistik Header Game -->
+            <div class="game-header">
+                <div class="stats-group">
+                    <span class="stat-label">Skor</span>
+                    <span class="stat-value highlight-value" id="ui-score">00000</span>
+                </div>
+                
+                <div class="stats-group" style="align-items: center;">
+                    <span class="stat-label">Level</span>
+                    <span class="stat-value" id="ui-level">01</span>
+                </div>
+
+                <div class="stats-group" style="align-items: flex-end;">
+                    <span class="stat-label">High Score</span>
+                    <span class="stat-value" id="ui-highscore">00000</span>
+                </div>
+
+                <div class="header-actions">
+                    <button class="btn-icon" id="btn-mute" title="Mute/Unmute Suara">🔊</button>
+                    <button class="btn-icon" id="btn-pause" title="Pause Game" style="font-size: 13px;">⏸️</button>
+                </div>
+            </div>
+
+            <!-- Kontainer Canvas & Hamparan Layar -->
+            <div class="canvas-container" id="container">
+                <canvas width="400" height="500" id="game"></canvas>
+                <div class="flash-effect" id="flash"></div>
+
+                <!-- Hamparan Layar Mulai -->
+                <div class="screen-overlay" id="screen-start">
+                    <div class="neon-title">BRICK BREAKER</div>
+                    <div class="overlay-desc">
+                        Hancurkan semua batu neon! Ambil power-up keren untuk bertahan lebih lama.
+                    </div>
+                    <button class="btn-neon" id="btn-start">MULAI GAME</button>
+                </div>
+
+                <!-- Hamparan Layar Jeda -->
+                <div class="screen-overlay hidden" id="screen-pause">
+                    <div class="neon-title" style="color: var(--neon-yellow); text-shadow: 0 0 15px rgba(255,234,0,0.4);">GAME DIJEDA</div>
+                    <div class="overlay-desc">
+                        Ketuk tombol di bawah atau tekan tombol <strong>P</strong> / <strong>Esc</strong> untuk melanjutkan.
+                    </div>
+                    <button class="btn-neon" id="btn-resume">LANJUTKAN</button>
+                </div>
+
+                <!-- Hamparan Layar Game Over -->
+                <div class="screen-overlay hidden" id="screen-gameover">
+                    <div class="neon-title defeat">GAME OVER</div>
+                    <div class="overlay-desc" id="gameover-stats">
+                        Skor Akhir: 0<br>Bagus sekali! Coba pecahkan rekor tertinggimu lagi!
+                    </div>
+                    <button class="btn-neon" id="btn-retry">MAIN LAGI</button>
+                </div>
+
+                <!-- Hamparan Layar Menang -->
+                <div class="screen-overlay hidden" id="screen-victory">
+                    <div class="neon-title victory">KEMENANGAN!</div>
+                    <div class="overlay-desc">
+                        Luar biasa! Kamu berhasil menaklukkan seluruh level neon!
+                    </div>
+                    <button class="btn-neon" id="btn-restart-victory">MAIN LAGI</button>
+                </div>
+            </div>
+
+            <!-- Bar HUD Power-up Aktif -->
+            <div class="powerups-indicator" id="powerups-hud">
+                <!-- Badge akan dibuat di sini secara dinamis -->
+            </div>
+
+            <!-- Info responsif instruksi kontrol -->
+            <div class="controls-info">
+                Desktop: Gunakan <strong>Tombol Panah / A - D</strong> untuk gerak, <strong>Spasi</strong> untuk tembak, <strong>P</strong> jeda.<br>
+                HP/Sentuh: <strong>Seret jari di layar bawah</strong> untuk mengendalikan paddle secara langsung.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game');
+        const context = canvas.getContext('2d');
+        const flashEl = document.getElementById('flash');
+
+        // Pengaturan Suara
+        let isMuted = false;
+        const btnMute = document.getElementById('btn-mute');
+        
+        // Mesin Suara (Web Audio API Synthesizer)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            if (isMuted) return;
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            const now = audioCtx.currentTime;
+            
+            if (type === 'paddle') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(150, now);
+                osc.frequency.exponentialRampToValueAtTime(320, now + 0.1);
+                gainNode.gain.setValueAtTime(0.25, now);
+                gainNode.gain.linearRampToValueAtTime(0.01, now + 0.1);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } 
+            else if (type === 'brick') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(450, now);
+                osc.frequency.exponentialRampToValueAtTime(900, now + 0.08);
+                gainNode.gain.setValueAtTime(0.15, now);
+                gainNode.gain.linearRampToValueAtTime(0.01, now + 0.08);
+                osc.start(now);
+                osc.stop(now + 0.08);
+            } 
+            else if (type === 'wall') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(200, now);
+                gainNode.gain.setValueAtTime(0.08, now);
+                gainNode.gain.linearRampToValueAtTime(0.01, now + 0.05);
+                osc.start(now);
+                osc.stop(now + 0.05);
+            } 
+            else if (type === 'powerup') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(330, now);
+                osc.frequency.setValueAtTime(440, now + 0.06);
+                osc.frequency.setValueAtTime(660, now + 0.12);
+                gainNode.gain.setValueAtTime(0.2, now);
+                gainNode.gain.linearRampToValueAtTime(0.01, now + 0.2);
+                osc.start(now);
+                osc.stop(now + 0.2);
+            } 
+            else if (type === 'lose') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.linearRampToValueAtTime(80, now + 0.35);
+                gainNode.gain.setValueAtTime(0.3, now);
+                gainNode.gain.linearRampToValueAtTime(0.01, now + 0.35);
+                osc.start(now);
+                osc.stop(now + 0.35);
+            } 
+            else if (type === 'victory') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, now); // Nada C5
+                osc.frequency.setValueAtTime(659.25, now + 0.1); // Nada E5
+                osc.frequency.setValueAtTime(783.99, now + 0.2); // Nada G5
+                osc.frequency.setValueAtTime(1046.50, now + 0.3); // Nada C6
+                gainNode.gain.setValueAtTime(0.25, now);
+                gainNode.gain.linearRampToValueAtTime(0.01, now + 0.5);
+                osc.start(now);
+                osc.stop(now + 0.5);
+            }
+            else if (type === 'gameover') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(160, now);
+                osc.frequency.linearRampToValueAtTime(50, now + 0.7);
+                gainNode.gain.setValueAtTime(0.35, now);
+                gainNode.gain.linearRampToValueAtTime(0.01, now + 0.7);
+                osc.start(now);
+                osc.stop(now + 0.7);
+            }
+        }
+
+        btnMute.addEventListener('click', () => {
+            isMuted = !isMuted;
+            btnMute.textContent = isMuted ? '🔇' : '🔊';
+            audioCtx.resume();
+        });
+
+        // Konfigurasi & State Game
+        const wallSize = 10;
+        const brickGap = 3;
+        const brickWidth = 24;
+        const brickHeight = 11;
+        
+        let score = 0;
+        let highscore = parseInt(localStorage.getItem('breakout_highscore') || '0');
+        let currentLevel = 1;
+        let lives = 3;
+        let gameState = 'START'; // START, PLAYING, PAUSED, GAMEOVER, VICTORY
+        
+        // Pengaturan Paddle
+        const defaultPaddleWidth = 72;
+        const paddleHeight = 10;
+        const paddleSpeed = 5.5;
+
+        const paddle = {
+            x: canvas.width / 2 - defaultPaddleWidth / 2,
+            y: 450,
+            width: defaultPaddleWidth,
+            height: paddleHeight,
+            dx: 0
+        };
+
+        // Pengaturan Bola
+        const defaultBallSpeed = 3.5;
+        const ball = {
+            x: 0,
+            y: 0,
+            width: 7,
+            height: 7,
+            speed: defaultBallSpeed,
+            dx: 0,
+            dy: 0,
+            attachedToPaddle: true
+        };
+
+        // Daftar Entitas
+        let bricks = [];
+        let particles = [];
+        let powerups = [];
+        let trail = [];
+
+        // State Getaran Layar (Screen Shake)
+        let shakeTime = 0;
+        let shakeIntensity = 0;
+
+        function triggerShake(intensity, duration) {
+            shakeIntensity = intensity;
+            shakeTime = duration;
+        }
+
+        // Timer Power-up Aktif
+        const activeEffects = {
+            expand: 0,   // sisa detik
+            slow: 0,
+            shield: false
+        };
+
+        // Palet Warna
+        const colors = {
+            R: '#ff0055', // Merah
+            O: '#ff7700', // Oranye
+            G: '#00ff66', // Hijau
+            Y: '#ffdd00', // Kuning
+            B: '#00ccff', // Biru
+            V: '#cc00ff'  // Ungu
+        };
+
+        // 3 Grid level terstruktur
+        const levels = {
+            1: [
+                ['R','R','R','R','R','R','R','R','R','R','R','R','R','R'],
+                ['O','O','O','O','O','O','O','O','O','O','O','O','O','O'],
+                ['G','G','G','G','G','G','G','G','G','G','G','G','G','G'],
+                ['Y','Y','Y','Y','Y','Y','Y','Y','Y','Y','Y','Y','Y','Y']
+            ],
+            2: [
+                ['V','V', '', '', 'B','B', '', '', 'B','B', '', '', 'V','V'],
+                ['R','R','O','O','O','O','R','R','O','O','O','O','R','R'],
+                ['G','G', '', '', 'Y','Y', '', '', 'Y','Y', '', '', 'G','G'],
+                ['B','B','B','B','B','B','B','B','B','B','B','B','B','B'],
+                ['O','O','O','O', '', '', 'G','G', '', '', 'O','O','O','O']
+            ],
+            3: [
+                ['V','V','V','V','V','V','V','V','V','V','V','V','V','V'],
+                ['B', '', 'B', '', 'B', '', 'B', '', 'B', '', 'B', '', 'B'],
+                ['R','R','R','R','R','R','R','R','R','R','R','R','R','R'],
+                ['O','O','O','O','O','O','O','O','O','O','O','O','O','O'],
+                ['G', '', 'G', '', 'G', '', 'G', '', 'G', '', 'G', '', 'G'],
+                ['Y','Y','Y','Y','Y','Y','Y','Y','Y','Y','Y','Y','Y','Y']
+            ]
+        };
+
+        // Inisialisasi UI
+        document.getElementById('ui-highscore').textContent = String(highscore).padStart(5, '0');
+
+        // Buat bata (bricks) untuk level
+        function initLevel(lvlNum) {
+            bricks = [];
+            const grid = levels[lvlNum] || levels[1];
+            
+            const startRow = 6; // Kosongkan baris teratas
+            for (let row = 0; row < grid.length; row++) {
+                for (let col = 0; col < grid[row].length; col++) {
+                    const code = grid[row][col];
+                    if (code && colors[code]) {
+                        bricks.push({
+                            x: wallSize + (brickWidth + brickGap) * col,
+                            y: wallSize + 25 + (brickHeight + brickGap) * (row + startRow),
+                            width: brickWidth,
+                            height: brickHeight,
+                            color: colors[code],
+                            points: (grid.length - row) * 10
+                        });
+                    }
+                }
+            }
+        }
+
+        // Pembuat percikan partikel
+        function spawnParticles(x, y, color) {
+            const count = 12;
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    dx: (Math.random() - 0.5) * 4,
+                    dy: (Math.random() - 0.5) * 4,
+                    size: Math.random() * 3 + 1.5,
+                    color: color,
+                    alpha: 1.0,
+                    decay: Math.random() * 0.03 + 0.02
+                });
+            }
+        }
+
+        // Jatuhkan power-up acak
+        function maybeDropPowerup(x, y) {
+            if (Math.random() < 0.15) { // Peluang jatuh 15%
+                const items = [
+                    { type: 'expand', label: '↔️', color: varColor('--neon-blue') },
+                    { type: 'slow', label: '⚡', color: varColor('--neon-yellow') },
+                    { type: 'shield', label: '🛡️', color: varColor('--neon-green') },
+                    { type: 'life', label: '❤️', color: varColor('--neon-pink') }
+                ];
+                const selected = items[Math.floor(Math.random() * items.length)];
+                powerups.push({
+                    x: x,
+                    y: y,
+                    width: 16,
+                    height: 16,
+                    type: selected.type,
+                    label: selected.label,
+                    color: selected.color,
+                    dy: 1.5
+                });
+            }
+        }
+
+        // Ambil warna variabel CSS dengan mudah di JS
+        function varColor(cssName) {
+            return getComputedStyle(document.documentElement).getPropertyValue(cssName).trim();
+        }
+
+        // Atur ulang bola ke paddle
+        function resetBall() {
+            ball.attachedToPaddle = true;
+            ball.dx = 0;
+            ball.dy = 0;
+            ball.speed = defaultBallSpeed;
+            trail = [];
+        }
+
+        // Luncurkan bola dari paddle
+        function launchBall() {
+            if (!ball.attachedToPaddle) return;
+            
+            ball.attachedToPaddle = false;
+            // Luncurkan ke atas, dengan sudut diagonal acak sedikit
+            const angle = (Math.random() - 0.5) * (Math.PI / 4); // max 45 derajat kiri atau kanan
+            
+            // Sesuaikan kecepatan jika power-up 'slow' aktif
+            const speed = activeEffects.slow > 0 ? defaultBallSpeed * 0.7 : defaultBallSpeed;
+            ball.speed = speed;
+            
+            ball.dx = speed * Math.sin(angle);
+            ball.dy = -speed * Math.cos(angle);
+            
+            playSound('paddle');
+        }
+
+        // Cek tabrakan AABB (Axis-Aligned Bounding Box)
+        function collides(obj1, obj2) {
+            return obj1.x < obj2.x + obj2.width &&
+                   obj1.x + obj1.width > obj2.x &&
+                   obj1.y < obj2.y + obj2.height &&
+                   obj1.y + obj1.height > obj2.y;
+        }
+
+        // Logika update loop (perulangan)
+        function update() {
+            if (gameState !== 'PLAYING') return;
+
+            // Update Timer Powerup Aktif (sekitar 60fps)
+            if (activeEffects.expand > 0) {
+                activeEffects.expand -= 1 / 60;
+                paddle.width = 110;
+            } else {
+                paddle.width = defaultPaddleWidth;
+            }
+
+            if (activeEffects.slow > 0) {
+                activeEffects.slow -= 1 / 60;
+            } else {
+                // Jika baru saja habis, pulihkan kecepatan
+                if (ball.speed < defaultBallSpeed && !ball.attachedToPaddle) {
+                    const currentAngle = Math.atan2(ball.dy, ball.dx);
+                    ball.speed = defaultBallSpeed;
+                    ball.dx = defaultBallSpeed * Math.cos(currentAngle);
+                    ball.dy = defaultBallSpeed * Math.sin(currentAngle);
+                }
+            }
+
+            // Update Badge HUD Power-ups di UI
+            updatePowerupsHUD();
+
+            // Gerakkan Paddle (Keyboard)
+            paddle.x += paddle.dx;
+            
+            // Batasi paddle agar tetap di dalam layar
+            if (paddle.x < wallSize) {
+                paddle.x = wallSize;
+            } else if (paddle.x + paddle.width > canvas.width - wallSize) {
+                paddle.x = canvas.width - wallSize - paddle.width;
+            }
+
+            // Tetapkan bola di atas paddle jika sedang menempel
+            if (ball.attachedToPaddle) {
+                ball.x = paddle.x + paddle.width / 2 - ball.width / 2;
+                ball.y = paddle.y - ball.height;
+            } else {
+                // Gerakkan Bola
+                ball.x += ball.dx;
+                ball.y += ball.dy;
+
+                // Tambahkan jejak bola untuk efek neon
+                trail.push({ x: ball.x + ball.width / 2, y: ball.y + ball.height / 2 });
+                if (trail.length > 6) trail.shift();
+            }
+
+            // Pantulan pada dinding samping
+            if (ball.x < wallSize) {
+                ball.x = wallSize;
+                ball.dx *= -1;
+                triggerShake(2, 5);
+                playSound('wall');
+            } else if (ball.x + ball.width > canvas.width - wallSize) {
+                ball.x = canvas.width - wallSize - ball.width;
+                ball.dx *= -1;
+                triggerShake(2, 5);
+                playSound('wall');
+            }
+
+            // Pantulan pada dinding atas
+            if (ball.y < wallSize) {
+                ball.y = wallSize;
+                ball.dy *= -1;
+                triggerShake(2, 5);
+                playSound('wall');
+            }
+
+            // Bola jatuh ke bawah layar
+            if (ball.y > canvas.height) {
+                // Cek apakah perisai (shield) aktif untuk menyelamatkan
+                if (activeEffects.shield) {
+                    activeEffects.shield = false;
+                    ball.y = paddle.y - ball.height;
+                    ball.dy = -Math.abs(ball.dy);
+                    triggerShake(5, 10);
+                    playSound('paddle');
+                    spawnParticles(ball.x, paddle.y, varColor('--neon-green'));
+                } else {
+                    lives--;
+                    playSound('lose');
+                    triggerShake(8, 15);
+                    if (lives <= 0) {
+                        endGame(false);
+                    } else {
+                        resetBall();
+                    }
+                }
+            }
+
+            // Pantulan bola di paddle dengan sudut berdasarkan keahlian
+            if (!ball.attachedToPaddle && collides(ball, paddle)) {
+                playSound('paddle');
+                triggerShake(3, 6);
+                
+                // Hitung posisi jatuh relatif terhadap pusat paddle
+                const hitPoint = (ball.x + ball.width / 2) - (paddle.x + paddle.width / 2);
+                const normalizedHit = hitPoint / (paddle.width / 2); // Rentang -1 hingga 1
+                
+                // Sudut pantul maksimum: 60 derajat
+                const maxAngle = Math.PI / 3;
+                const angle = normalizedHit * maxAngle;
+                
+                const speed = activeEffects.slow > 0 ? defaultBallSpeed * 0.75 : defaultBallSpeed;
+                ball.speed = speed;
+                
+                ball.dx = speed * Math.sin(angle) * 1.3;
+                ball.dy = -speed * Math.cos(angle) * 1.3;
+                ball.y = paddle.y - ball.height; // Hindari tembus (clipping)
+            }
+
+            // Tabrakan dengan bata
+            for (let i = 0; i < bricks.length; i++) {
+                const brick = bricks[i];
+                if (collides(ball, brick)) {
+                    playSound('brick');
+                    triggerShake(4, 8);
+                    
+                    // Tambah skor
+                    score += brick.points;
+                    document.getElementById('ui-score').textContent = String(score).padStart(5, '0');
+                    if (score > highscore) {
+                        highscore = score;
+                        localStorage.setItem('breakout_highscore', highscore);
+                        document.getElementById('ui-highscore').textContent = String(highscore).padStart(5, '0');
+                    }
+
+                    // Peluang partikel & power-up
+                    spawnParticles(brick.x + brick.width / 2, brick.y + brick.height / 2, brick.color);
+                    maybeDropPowerup(brick.x + brick.width / 2, brick.y + brick.height);
+
+                    // Hapus bata
+                    bricks.splice(i, 1);
+
+                    // Resolusi fisika pantulan bola (sisi mana yang terkena)
+                    const prevBallX = ball.x - ball.dx;
+                    const prevBallY = ball.y - ball.dy;
+
+                    if (prevBallY + ball.height <= brick.y) {
+                        // kena atas
+                        ball.dy = -Math.abs(ball.dy);
+                        ball.y = brick.y - ball.height;
+                    } else if (prevBallY >= brick.y + brick.height) {
+                        // kena bawah
+                        ball.dy = Math.abs(ball.dy);
+                        ball.y = brick.y + brick.height;
+                    } else if (prevBallX + ball.width <= brick.x) {
+                        // kena kiri
+                        ball.dx = -Math.abs(ball.dx);
+                        ball.x = brick.x - ball.width;
+                    } else {
+                        // kena kanan
+                        ball.dx = Math.abs(ball.dx);
+                        ball.x = brick.x + brick.width;
+                    }
+
+                    // Cek apakah level selesai
+                    if (bricks.length === 0) {
+                        advanceLevel();
+                    }
+                    break;
+                }
+            }
+
+            // Gerakkan & Tangkap Power-up
+            for (let i = powerups.length - 1; i >= 0; i--) {
+                const pu = powerups[i];
+                pu.y += pu.dy;
+
+                // Tabrakan dengan paddle
+                if (collides(pu, paddle)) {
+                    playSound('powerup');
+                    triggerShake(2, 6);
+                    spawnParticles(pu.x + pu.width / 2, pu.y + pu.height / 2, pu.color);
+                    
+                    // Terapkan Efek
+                    if (pu.type === 'expand') {
+                        activeEffects.expand = 10; // 10 detik
+                    } else if (pu.type === 'slow') {
+                        activeEffects.slow = 8; // 8 detik
+                        if (!ball.attachedToPaddle) {
+                            const curAngle = Math.atan2(ball.dy, ball.dx);
+                            ball.speed = defaultBallSpeed * 0.7;
+                            ball.dx = ball.speed * Math.cos(curAngle);
+                            ball.dy = ball.speed * Math.sin(curAngle);
+                        }
+                    } else if (pu.type === 'shield') {
+                        activeEffects.shield = true;
+                    } else if (pu.type === 'life') {
+                        lives = Math.min(lives + 1, 5); // batasi maksimal 5 nyawa
+                    }
+
+                    powerups.splice(i, 1);
+                } 
+                // Jatuh melewati layar
+                else if (pu.y > canvas.height) {
+                    powerups.splice(i, 1);
+                }
+            }
+
+            // Update Partikel
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.dx;
+                p.y += p.dy;
+                p.alpha -= p.decay;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+        }
+
+        // Logika perulangan menggambar (draw loop)
+        function draw() {
+            context.clearRect(0, 0, canvas.width, canvas.height);
+
+            context.save();
+            // Terapkan transformasi render untuk getaran layar
+            if (shakeTime > 0) {
+                const dx = (Math.random() - 0.5) * shakeIntensity;
+                const dy = (Math.random() - 0.5) * shakeIntensity;
+                context.translate(dx, dy);
+                shakeTime--;
+            }
+
+            // Gambar Grid Latar Belakang Level/Bintang di canvas
+            context.fillStyle = 'rgba(255, 255, 255, 0.015)';
+            for (let y = wallSize; y < canvas.height; y += 25) {
+                context.fillRect(0, y, canvas.width, 1);
+            }
+            for (let x = wallSize; x < canvas.width; x += 25) {
+                context.fillRect(x, 0, 1, canvas.height);
+            }
+
+            // Gambar Dinding Arena
+            context.fillStyle = '#1c143d';
+            context.fillRect(0, 0, canvas.width, wallSize);
+            context.fillRect(0, wallSize, wallSize, canvas.height);
+            context.fillRect(canvas.width - wallSize, 0, wallSize, canvas.height);
+
+            // Gambar Dinding Arena Inner Glow Lines
+            context.strokeStyle = varColor('--neon-purple');
+            context.lineWidth = 1.5;
+            context.strokeRect(wallSize / 2, wallSize / 2, canvas.width - wallSize, canvas.height);
+
+            // Gambar Perisai Pelindung Bawah yang Aktif
+            if (activeEffects.shield) {
+                context.save();
+                context.strokeStyle = varColor('--neon-green');
+                context.lineWidth = 4;
+                context.shadowBlur = 10;
+                context.shadowColor = varColor('--neon-green');
+                context.beginPath();
+                context.moveTo(wallSize, canvas.height - 3);
+                context.lineTo(canvas.width - wallSize, canvas.height - 3);
+                context.stroke();
+                context.restore();
+            }
+
+            // Gambar Bata dengan batas neon modern dan gradien
+            bricks.forEach(brick => {
+                // Pendaran (Glow)
+                context.save();
+                context.fillStyle = brick.color;
+                
+                // Persegi panjang bersudut bulat untuk desain retro ramping
+                drawRoundedRect(context, brick.x, brick.y, brick.width, brick.height, 2);
+                context.fill();
+
+                // Kilau grid dalam
+                context.fillStyle = 'rgba(255, 255, 255, 0.15)';
+                context.fillRect(brick.x + 1, brick.y + 1, brick.width - 2, 2);
+                context.restore();
+            });
+
+            // Gambar Power-up yang berjatuhan
+            powerups.forEach(pu => {
+                context.save();
+                context.fillStyle = pu.color;
+                context.shadowBlur = 10;
+                context.shadowColor = pu.color;
+                
+                // Gambar token bulat
+                drawRoundedRect(context, pu.x, pu.y, pu.width, pu.height, 4);
+                context.fill();
+                
+                // Gambar label ikon di tengah
+                context.fillStyle = '#ffffff';
+                context.font = '10px Outfit';
+                context.textAlign = 'center';
+                context.textBaseline = 'middle';
+                context.fillText(pu.label, pu.x + pu.width / 2, pu.y + pu.height / 2 + 0.5);
+                context.restore();
+            });
+
+            // Gambar Jejak Bola
+            trail.forEach((pos, idx) => {
+                const alpha = (idx + 1) / trail.length * 0.35;
+                context.save();
+                context.globalAlpha = alpha;
+                context.fillStyle = varColor('--neon-blue');
+                context.beginPath();
+                context.arc(pos.x, pos.y, ball.width / 2, 0, Math.PI * 2);
+                context.fill();
+                context.restore();
+            });
+
+            // Gambar Bola
+            context.save();
+            context.fillStyle = '#ffffff';
+            context.shadowBlur = 12;
+            context.shadowColor = varColor('--neon-blue');
+            context.beginPath();
+            context.arc(ball.x + ball.width / 2, ball.y + ball.height / 2, ball.width / 2, 0, Math.PI * 2);
+            context.fill();
+            // Sorotan Inti Bola
+            context.fillStyle = varColor('--neon-blue');
+            context.beginPath();
+            context.arc(ball.x + ball.width / 2, ball.y + ball.height / 2, ball.width / 4, 0, Math.PI * 2);
+            context.fill();
+            context.restore();
+
+            // Gambar Partikel
+            particles.forEach(p => {
+                context.save();
+                context.globalAlpha = p.alpha;
+                context.fillStyle = p.color;
+                context.shadowBlur = 6;
+                context.shadowColor = p.color;
+                context.fillRect(p.x, p.y, p.size, p.size);
+                context.restore();
+            });
+
+            // Gambar Paddle
+            context.save();
+            // Gradien warna neon untuk paddle
+            const paddleGrad = context.createLinearGradient(paddle.x, paddle.y, paddle.x + paddle.width, paddle.y);
+            paddleGrad.addColorStop(0, varColor('--neon-purple'));
+            paddleGrad.addColorStop(0.5, varColor('--neon-blue'));
+            paddleGrad.addColorStop(1, varColor('--neon-purple'));
+            
+            context.fillStyle = paddleGrad;
+            context.shadowBlur = 12;
+            context.shadowColor = varColor('--neon-blue');
+            
+            drawRoundedRect(context, paddle.x, paddle.y, paddle.width, paddle.height, 4);
+            context.fill();
+            
+            // Sorotan samping
+            context.fillStyle = '#ffffff';
+            context.fillRect(paddle.x + 2, paddle.y + 2, 4, paddle.height - 4);
+            context.fillRect(paddle.x + paddle.width - 6, paddle.y + 2, 4, paddle.height - 4);
+            context.restore();
+
+            // Gambar hamparan Nyawa di dalam layar (Hati di Kanan Atas)
+            drawLivesHearts();
+
+            // Gambar petunjuk tombol mulai (spasi)
+            if (ball.attachedToPaddle && gameState === 'PLAYING') {
+                context.fillStyle = 'rgba(255, 255, 255, 0.4)';
+                context.font = '11px Share Tech Mono';
+                context.textAlign = 'center';
+                context.fillText('TAP LAYAR / TEKAN SPASI UNTUK MULAI', canvas.width / 2, paddle.y - 25);
+            }
+
+            context.restore();
+        }
+
+        // Gambar Hati HUD di sudut canvas
+        function drawLivesHearts() {
+            context.save();
+            const startX = canvas.width - wallSize - 16;
+            const y = wallSize + 18;
+            context.fillStyle = varColor('--neon-pink');
+            context.shadowBlur = 6;
+            context.shadowColor = varColor('--neon-pink');
+            
+            for (let i = 0; i < lives; i++) {
+                drawHeart(context, startX - (i * 18), y, 10);
+            }
+            context.restore();
+        }
+
+        // Pembantu untuk menggambar vektor hati yang bersih
+        function drawHeart(ctx, x, y, size) {
+            ctx.beginPath();
+            ctx.moveTo(x, y + size / 4);
+            ctx.quadraticCurveTo(x, y, x - size / 2, y);
+            ctx.quadraticCurveTo(x - size, y, x - size, y + size / 3);
+            ctx.quadraticCurveTo(x - size, y + size * 2/3, x, y + size);
+            ctx.quadraticCurveTo(x + size, y + size * 2/3, x + size, y + size / 3);
+            ctx.quadraticCurveTo(x + size, y, x + size / 2, y);
+            ctx.quadraticCurveTo(x, y, x, y + size / 4);
+            ctx.fill();
+        }
+
+        // Pembantu untuk menggambar persegi panjang bersudut bulat yang bersih
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+            if (w < 2 * r) r = w / 2;
+            if (h < 2 * r) r = h / 2;
+            ctx.beginPath();
+            ctx.moveTo(x+r, y);
+            ctx.arcTo(x+w, y,   x+w, y+h, r);
+            ctx.arcTo(x+w, y+h, x,   y+h, r);
+            ctx.arcTo(x,   y+h, x,   y,   r);
+            ctx.arcTo(x,   y,   x+w, y,   r);
+            ctx.closePath();
+        }
+
+        // Badge dinamis HUD di bagian bawah
+        function updatePowerupsHUD() {
+            const hud = document.getElementById('powerups-hud');
+            hud.innerHTML = '';
+            
+            if (activeEffects.expand > 0) {
+                hud.innerHTML += `<div class="powerup-badge" style="color: var(--neon-blue); border-color: var(--neon-blue)">↔️ LEBAR ${Math.ceil(activeEffects.expand)}s</div>`;
+            }
+            if (activeEffects.slow > 0) {
+                hud.innerHTML += `<div class="powerup-badge" style="color: var(--neon-yellow); border-color: var(--neon-yellow)">⚡ SLOW ${Math.ceil(activeEffects.slow)}s</div>`;
+            }
+            if (activeEffects.shield) {
+                hud.innerHTML += `<div class="powerup-badge" style="color: var(--neon-green); border-color: var(--neon-green)">🛡️ SHIELD</div>`;
+            }
+        }
+
+        // Detakan game loop
+        function loop() {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        // Persiapan memulai game baru
+        function startGame() {
+            score = 0;
+            currentLevel = 1;
+            lives = 3;
+            activeEffects.expand = 0;
+            activeEffects.slow = 0;
+            activeEffects.shield = false;
+            
+            document.getElementById('ui-score').textContent = '00000';
+            document.getElementById('ui-level').textContent = '01';
+            
+            initLevel(1);
+            resetBall();
+            
+            gameState = 'PLAYING';
+            hideAllScreens();
+            
+            // Lanjutkan konteks suara
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Lanjut ke level berikutnya
+        function advanceLevel() {
+            currentLevel++;
+            
+            // Layar berkedip putih sejenak
+            flashEl.style.opacity = '1';
+            setTimeout(() => { flashEl.style.opacity = '0'; }, 150);
+
+            if (levels[currentLevel]) {
+                playSound('victory');
+                document.getElementById('ui-level').textContent = String(currentLevel).padStart(2, '0');
+                initLevel(currentLevel);
+                resetBall();
+                powerups = [];
+            } else {
+                // Tidak ada level lagi -> Menang
+                endGame(true);
+            }
+        }
+
+        // Akhiri Game (Menang atau Kalah)
+        function endGame(isVictory) {
+            gameState = isVictory ? 'VICTORY' : 'GAMEOVER';
+            
+            if (isVictory) {
+                playSound('victory');
+                document.getElementById('screen-victory').classList.remove('hidden');
+            } else {
+                playSound('gameover');
+                document.getElementById('gameover-stats').innerHTML = `Skor Akhir: <strong>${score}</strong><br>Level Tercapai: <strong>${currentLevel}</strong>`;
+                document.getElementById('screen-gameover').classList.remove('hidden');
+            }
+        }
+
+        function togglePause() {
+            if (gameState === 'PLAYING') {
+                gameState = 'PAUSED';
+                document.getElementById('screen-pause').classList.remove('hidden');
+            } else if (gameState === 'PAUSED') {
+                gameState = 'PLAYING';
+                document.getElementById('screen-pause').classList.add('hidden');
+                audioCtx.resume();
+            }
+        }
+
+        function hideAllScreens() {
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-pause').classList.add('hidden');
+            document.getElementById('screen-gameover').classList.add('hidden');
+            document.getElementById('screen-victory').classList.add('hidden');
+        }
+
+        // Kontrol Keyboard
+        document.addEventListener('keydown', function(e) {
+            audioCtx.resume();
+            // Tombol Kiri (ArrowLeft / A)
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+                paddle.dx = -paddleSpeed;
+            }
+            // Tombol Kanan (ArrowRight / D)
+            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+                paddle.dx = paddleSpeed;
+            }
+            // Spasi (Luncurkan Bola)
+            else if (e.key === ' ' && gameState === 'PLAYING') {
+                e.preventDefault();
+                launchBall();
+            }
+            // Tombol Jeda (P atau Escape)
+            else if ((e.key === 'p' || e.key === 'P' || e.key === 'Escape')) {
+                togglePause();
+            }
+        });
+
+        document.addEventListener('keyup', function(e) {
+            if (
+                (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') && paddle.dx < 0 ||
+                (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') && paddle.dx > 0
+            ) {
+                paddle.dx = 0;
+            }
+        });
+
+        // Kontrol sentuh seret (Touch drag) untuk Kompatibilitas Mobile/Tablet
+        const container = document.getElementById('container');
+        
+        function handleTouch(e) {
+            if (gameState !== 'PLAYING') return;
+            e.preventDefault();
+            
+            const rect = canvas.getBoundingClientRect();
+            // Dapatkan posisi sentuhan relatif terhadap lebar penampil yang diskalakan
+            const touchX = e.touches[0].clientX - rect.left;
+            
+            // Petakan koordinat X klien ke lebar internal canvas 400px
+            const canvasTouchX = (touchX / rect.width) * canvas.width;
+            
+            // Jangkar pusat paddle langsung ke jari
+            paddle.x = canvasTouchX - paddle.width / 2;
+            
+            // Batasi batasan paddle
+            if (paddle.x < wallSize) {
+                paddle.x = wallSize;
+            } else if (paddle.x + paddle.width > canvas.width - wallSize) {
+                paddle.x = canvas.width - wallSize - paddle.width;
+            }
+        }
+
+        canvas.addEventListener('touchstart', function(e) {
+            audioCtx.resume();
+            if (gameState === 'PLAYING' && ball.attachedToPaddle) {
+                launchBall();
+            }
+        });
+
+        canvas.addEventListener('touchmove', handleTouch, { passive: false });
+
+        // Pendengar Event Klik Tombol
+        document.getElementById('btn-start').addEventListener('click', startGame);
+        document.getElementById('btn-resume').addEventListener('click', togglePause);
+        document.getElementById('btn-pause').addEventListener('click', togglePause);
+        document.getElementById('btn-retry').addEventListener('click', startGame);
+        document.getElementById('btn-restart-victory').addEventListener('click', startGame);
+
+        // Mulai detakan latar belakang
+        requestAnimationFrame(loop);
+    </script>
+</body>
+</html>
